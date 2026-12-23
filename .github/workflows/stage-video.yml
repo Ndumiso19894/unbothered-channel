@@ -28,19 +28,20 @@ jobs:
               raise SystemExit(f"Unexpected file size: {size:,} bytes; refusing to stage")
           PY
 
-      - name: Create or update the temporary GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="temporary-video-transfer"
-          FILE="One Year Underwater - Month by Month (480p test v2).mp4"
-          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$FILE" --clobber --repo "${{ github.repository }}"
-          else
-            gh release create "$TAG" "$FILE" \
-              --repo "${{ github.repository }}" \
-              --title "Temporary video transfer" \
-              --notes "Temporary staging asset for the owner's YouTube upload. Delete this release after the upload is verified." \
-              --latest=false
-          fi
-          gh release view "$TAG" --repo "${{ github.repository }}" --json url,assets
+      - name: Publish the temporary GitHub Release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: temporary-video-transfer
+          name: Temporary video transfer
+          body: Temporary staging asset for the owner's YouTube upload. Delete this release after the upload is verified.
+          files: "One Year Underwater - Month by Month (480p test v2).mp4"
+          make_latest: false
+
+      - name: Keep a temporary Actions artifact as fallback
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unbothered-video-transfer
+          path: "One Year Underwater - Month by Month (480p test v2).mp4"
+          if-no-files-found: error
+          retention-days: 1
