@@ -1,0 +1,46 @@
+name: Stage one temporary video
+
+on:
+  push:
+    paths:
+      - ".github/workflows/stage-video.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the owner-shared Drive video
+        run: |
+          python -m pip install --disable-pip-version-check gdown==5.2.0
+          gdown --fuzzy "https://drive.google.com/file/d/1fyD9_nlakiPsjnrhNdUMEIxgwQAYJKV0/view" --output "One Year Underwater - Month by Month (480p test v2).mp4"
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("One Year Underwater - Month by Month (480p test v2).mp4")
+          if not p.exists() or p.stat().st_size == 0:
+              raise SystemExit("Drive download failed: MP4 is missing or empty")
+          size = p.stat().st_size
+          print(f"Downloaded {p.name}: {size:,} bytes ({size / 1_000_000:.2f} MB)")
+          if not (30_000_000 <= size <= 40_000_000):
+              raise SystemExit(f"Unexpected file size: {size:,} bytes; refusing to stage")
+          PY
+
+      - name: Create or update the temporary GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="temporary-video-transfer"
+          FILE="One Year Underwater - Month by Month (480p test v2).mp4"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" "$FILE" \
+              --repo "${{ github.repository }}" \
+              --title "Temporary video transfer" \
+              --notes "Temporary staging asset for the owner's YouTube upload. Delete this release after the upload is verified." \
+              --latest=false
+          fi
+          gh release view "$TAG" --repo "${{ github.repository }}" --json url,assets
