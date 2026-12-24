@@ -2,6 +2,12 @@ name: Upload one video to Unbothered
 
 on:
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: "Verify OAuth and the Unbothered channel without uploading"
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
