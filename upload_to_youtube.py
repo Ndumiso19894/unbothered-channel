@@ -9,7 +9,7 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 
 DRIVE_FILE_ID = "1fyD9_nlakiPsjnrhNdUMEIxgwQAYJKV0"
-EXPECTED_CHANNEL_ID = "UCls2mjOLhXd1nvt0MdsprAg"
+EXPECTED_CHANNEL_ID = "UCdsKa4l6YB-HMHZkKWAPmvA"
 VIDEO_FILENAME = "One Year Underwater - Month by Month (480p test v2).mp4"
 SCOPES = [
     "https://www.googleapis.com/auth/drive.readonly",
