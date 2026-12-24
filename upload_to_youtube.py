@@ -6,7 +6,7 @@ from pathlib import Path
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
+from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 
 DRIVE_FILE_ID = "1fyD9_nlakiPsjnrhNdUMEIxgwQAYJKV0"
 EXPECTED_CHANNEL_ID = "UCjLfDdrzFzAwmuBVcH0xkag"
@@ -54,13 +54,17 @@ def main() -> None:
             "No video was uploaded."
         )
 
+    if os.environ.get("VERIFY_ONLY", "").lower() == "true":
+        print("AUTH_VERIFIED")
+        print(f"Channel ID verified: {EXPECTED_CHANNEL_ID}")
+        print("No video was downloaded or uploaded.")
+        return
+
     with tempfile.TemporaryDirectory() as temp_dir:
         video_path = Path(temp_dir) / VIDEO_FILENAME
         request = drive.files().get_media(fileId=DRIVE_FILE_ID)
         with video_path.open("wb") as output:
-            downloader = __import__("googleapiclient.http", fromlist=["MediaIoBaseDownload"]).MediaIoBaseDownload(
-                output, request, chunksize=8 * 1024 * 1024
-            )
+            downloader = MediaIoBaseDownload(output, request, chunksize=8 * 1024 * 1024)
             done = False
             while not done:
                 status, done = downloader.next_chunk()
