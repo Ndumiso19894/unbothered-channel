@@ -31,6 +31,11 @@ jobs:
           gradle-version: "8.13"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+      - name: Print Android OAuth signing fingerprint
+        run: |
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep "certificate SHA-1 digest"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
