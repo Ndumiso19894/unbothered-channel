@@ -32,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
-import androidx.media3.common.Effects
+import androidx.media3.transformer.Effects
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
@@ -82,6 +82,7 @@ private data class PreparedVideo(
     val height: Int
 )
 
+@OptIn(UnstableApi::class)
 class MainActivity : ComponentActivity() {
     private var accessToken by mutableStateOf<String?>(null)
     private var accountConnected by mutableStateOf(false)
